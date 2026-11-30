@@ -5,7 +5,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-  const rawBase = process.env.VITE_BASE_PATH || '/';
+  const rawBase = process.env.VITE_BASE_PATH || '/baseball-stat-app-4/';
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
   return {
