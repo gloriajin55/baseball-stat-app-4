@@ -4,9 +4,11 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
-  const rawBase = process.env.VITE_BASE_PATH || '/baseball-stat-app-4/';
-  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+export default defineConfig(({command}) => {
+  const defaultBase = command === 'build' ? '/baseball-stat-app-4/' : '/';
+  const rawBase = process.env.VITE_BASE_PATH?.trim() || defaultBase;
+  const normalizedLeading = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
+  const base = normalizedLeading.endsWith('/') ? normalizedLeading : `${normalizedLeading}/`;
 
   return {
     base,

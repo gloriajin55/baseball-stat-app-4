@@ -2188,9 +2188,27 @@ app.use('/api', (_req, res) => {
 // ============================================================================
 // SERVER STARTUP (VITE DEV MIDDLEWARE OR PRODUCTION STATIC DIST)
 // ============================================================================
+function resolveServerPort(isProd: boolean): number {
+  const portFlagIdx = process.argv.findIndex((arg) => arg === '--port' || arg === '-p');
+  if (portFlagIdx !== -1 && process.argv[portFlagIdx + 1]) {
+    const cliPort = Number(process.argv[portFlagIdx + 1]);
+    if (Number.isInteger(cliPort) && cliPort > 0) return cliPort;
+  }
+  const inlinePortArg = process.argv.find((arg) => arg.startsWith('--port='));
+  if (inlinePortArg) {
+    const cliPort = Number(inlinePortArg.slice('--port='.length));
+    if (Number.isInteger(cliPort) && cliPort > 0) return cliPort;
+  }
+  const envPort = Number(process.env.PORT);
+  if (!isProd && process.env.NGINX_PORT && process.env.PORT === process.env.NGINX_PORT) {
+    return Number(process.env.DEFAULT_APP_PORT) || 3000;
+  }
+  return Number.isInteger(envPort) && envPort > 0 ? envPort : 3000;
+}
+
 async function startServer() {
-  const PORT = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
+  const PORT = resolveServerPort(isProd);
   const distDir = path.resolve(process.cwd(), 'dist');
   const shouldUseViteDev =
     !isProd &&
@@ -2199,8 +2217,12 @@ async function startServer() {
 
   if (shouldUseViteDev) {
     const { createServer: createViteServer } = await import('vite');
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ...(hmrDisabled ? { hmr: false } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);

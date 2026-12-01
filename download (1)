@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+dist-server/
+server.js
+*.tsbuildinfo
+
+# Logs & OS files
+.DS_Store
+*.log
+npm-debug.log*
+
+# Environment & Secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+
+# Runtime SQLite database & session secrets (NEVER commit user data)
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+.session_secret
+
+# Coverage & hosting cache
+coverage/
+.vercel
+.netlify

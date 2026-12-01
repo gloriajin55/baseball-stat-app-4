@@ -70,7 +70,7 @@ KBO 공식 야구 규칙 기반의 실시간 경기 기록, 개인 시즌 스탯
 | `OWNER_EMAIL` / `VITE_OWNER_EMAIL` | 선택 | 앱 내 관리자 전용 Google Sheets 메뉴가 표시될 이메일 (기본값: `gloriajin55navercom@skuniv.ac.kr`) |
 | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | 관리자 Google Sheets용 | 배포 환경에서 `firebase-applet-config.json` 없이도 기존 Firebase Auth + Google Sheets 연동을 그대로 유지하기 위한 환경변수 (로컬에서는 `firebase-applet-config.json` 자동 인식) |
 | `PORT` | 선택 | 서버 포트 (기본값: `3000`, 배포 플랫폼이 자동 주입) |
-| `VITE_BASE_PATH` | 선택 | Vite 빌드 기본 경로 (기본값: `/`, GitHub Pages 배포 워크플로에서는 `/baseball_stat-app/` 자동 적용) |
+| `VITE_BASE_PATH` | 선택 | Vite 빌드 기본 경로 (프로덕션 빌드 기본값 및 GitHub Pages: `/baseball-stat-app-4/`, 개발 서버: `/`, Render/Docker 루트 배포: `/`) |
 | `VITE_API_BASE_URL` | 선택 (GitHub Pages 시 필수) | 프런트와 백엔드 도메인이 다를 때 지정할 백엔드 API 서버 주소 (예: `https://tb-api.onrender.com`) |
 
 > **보안 주의**: `GEMINI_API_KEY`, `SESSION_SECRET`, `OWNER_PASSCODE`에는 절대 `VITE_` 접두사를 붙이지 마세요. `.env`, `firebase-applet-config.json`, `data/` 폴더는 `.gitignore`에 의해 GitHub 업로드에서 자동 제외됩니다.
@@ -90,7 +90,7 @@ KBO 공식 야구 규칙 기반의 실시간 경기 기록, 개인 시즌 스탯
 3. **Google Cloud Run** (`Dockerfile` 기반, 단 영구 DB가 필요하면 영구 스토리지 마운트 권장)
 
 ### GitHub Pages 자동 배포 (`.github/workflows/deploy.yml`) 연동 방법
-- 이 저장소(`baseball_stat-app`)에는 `main` 브랜치 푸시 및 수동 실행(`workflow_dispatch`) 시 `/baseball_stat-app/` 경로로 프런트엔드를 빌드해 GitHub Pages에 배포하는 `.github/workflows/deploy.yml`이 포함되어 있습니다.
+- 이 저장소(`gloriajin55/baseball-stat-app-4`)에는 `main` 브랜치 푸시 및 수동 실행(`workflow_dispatch`) 시 `/baseball-stat-app-4/` 경로(`https://gloriajin55.github.io/baseball-stat-app-4/`)로 프런트엔드를 빌드해 GitHub Pages에 배포하는 `.github/workflows/deploy.yml`이 포함되어 있습니다.
 - GitHub 저장소 → **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 선택하세요.
 - GitHub Pages는 정적 호스팅이므로 로그인·기록 저장·AI 맞춤 훈련을 실제로 동작시키려면 Render 등에 `server.ts` 백엔드를 함께 배포한 뒤 다음을 설정하세요:
   1. GitHub 저장소 **Settings → Secrets and variables → Actions → Variables**에 `VITE_API_BASE_URL`(예: `https://your-backend.onrender.com`) 및 선택적 `VITE_FIREBASE_*` 값을 등록합니다. (비밀 키인 `GEMINI_API_KEY`는 절대 프런트엔드/GitHub Pages 변수에 넣지 마세요.)
