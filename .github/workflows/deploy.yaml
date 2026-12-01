@@ -49,6 +49,7 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /baseball-stat-app-4/
+          VITE_API_BASE_URL: https://baseball-stat-app-4.onrender.com
 
       # 6. 빌드 결과물 확인
       - name: Check build output
