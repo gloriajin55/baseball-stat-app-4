@@ -39,8 +39,10 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '2mb' }));
 
+const DEFAULT_ALLOWED_ORIGINS = ['https://gloriajin55.github.io'];
+
 function getAllowedCorsOrigins(): Set<string> {
-  const origins = new Set<string>();
+  const origins = new Set<string>(DEFAULT_ALLOWED_ORIGINS);
   const rawList = [process.env.APP_URL, process.env.ALLOWED_ORIGINS].filter(Boolean).join(',');
   for (const item of rawList.split(',')) {
     const trimmed = item.trim();

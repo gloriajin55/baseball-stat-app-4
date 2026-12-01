@@ -10,8 +10,21 @@ export default defineConfig(({command}) => {
   const normalizedLeading = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
   const base = normalizedLeading.endsWith('/') ? normalizedLeading : `${normalizedLeading}/`;
 
+  const defaultApiBase =
+    command === 'build' && base === '/baseball-stat-app-4/'
+      ? 'https://baseball-stat-app-4.onrender.com'
+      : '';
+  const rawApiBase = (process.env.VITE_API_BASE_URL?.trim() || defaultApiBase).replace(/\/+$/, '');
+
   return {
     base,
+    ...(rawApiBase
+      ? {
+          define: {
+            'import.meta.env.VITE_API_BASE_URL': JSON.stringify(rawApiBase),
+          },
+        }
+      : {}),
     plugins: [
       react(),
       tailwindcss(),

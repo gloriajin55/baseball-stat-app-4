@@ -20,9 +20,9 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: APP_URL
-        sync: false
+        value: https://baseball-stat-app-4.onrender.com
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: https://gloriajin55.github.io
       - key: OWNER_PASSCODE
         sync: false
       - key: OWNER_EMAIL

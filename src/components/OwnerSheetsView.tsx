@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiUrl, getAuthToken } from '../lib/api';
+import { apiRequest, apiUrl, getAuthToken, isApiBaseMissingOnStaticHost } from '../lib/api';
 import {
   OWNER_GOOGLE_EMAIL,
   createOrUpdateRankingSheet,
@@ -81,19 +81,13 @@ export function OwnerSheetsView({ loggedInUserEmail, onExitOwnerView }: OwnerShe
   }, []);
 
   useEffect(() => {
-    fetch(apiUrl('/api/owner/status'), { credentials: 'include' })
-      .then(async (r) => {
-        const ct = r.headers.get('content-type') || '';
-        if (!ct.includes('application/json')) {
-          throw new Error('백엔드 API 서버에 연결할 수 없습니다.');
-        }
-        return r.json();
-      })
+    apiRequest<{ configured: boolean }>('/api/owner/status')
       .then((d) => setConfigured(Boolean(d.configured)))
-      .catch(() => {
+      .catch((err: any) => {
         setConfigured(true);
         setError(
-          '백엔드 API 서버에 연결할 수 없습니다. GitHub Pages에서는 별도 백엔드 서버(VITE_API_BASE_URL)와 CORS(ALLOWED_ORIGINS)가 설정되어야 합니다.'
+          err?.message ||
+            '백엔드 API 서버에 연결할 수 없습니다. GitHub Pages에서는 별도 백엔드 서버(VITE_API_BASE_URL)와 CORS(ALLOWED_ORIGINS)가 설정되어야 합니다.'
         );
       });
   }, []);
@@ -112,9 +106,11 @@ export function OwnerSheetsView({ loggedInUserEmail, onExitOwnerView }: OwnerShe
           ...(options.headers || {}),
         },
       });
-    } catch {
+    } catch (err: any) {
       throw new Error(
-        '백엔드 API 서버에 연결할 수 없습니다. VITE_API_BASE_URL 및 백엔드 서버 CORS(ALLOWED_ORIGINS) 설정을 확인해 주세요.'
+        isApiBaseMissingOnStaticHost()
+          ? err?.message || '백엔드 API 서버 주소(VITE_API_BASE_URL)가 설정되지 않았습니다.'
+          : '백엔드 API 서버에 연결할 수 없습니다. VITE_API_BASE_URL 및 백엔드 서버 CORS(ALLOWED_ORIGINS) 설정을 확인해 주세요.'
       );
     }
 
@@ -167,15 +163,18 @@ export function OwnerSheetsView({ loggedInUserEmail, onExitOwnerView }: OwnerShe
 
     let cancelled = false;
     setAuthLoading(true);
-    fetch(apiUrl('/api/owner/session-from-account'), {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'TB-App',
-        ...(appToken ? { Authorization: `Bearer ${appToken}` } : {}),
-      },
-    })
+    Promise.resolve()
+      .then(() =>
+        fetch(apiUrl('/api/owner/session-from-account'), {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'TB-App',
+            ...(appToken ? { Authorization: `Bearer ${appToken}` } : {}),
+          },
+        })
+      )
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!cancelled && data?.ownerToken) {
