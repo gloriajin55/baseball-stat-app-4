@@ -3,13 +3,13 @@ name: Deploy Baseball Stat App to GitHub Pages
 
 on:
   push:
-    branches: 
+    branches:
       - main
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -18,15 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      # 1. GitHub 저장소의 소스코드 다운로드
+      # 1. 저장소 다운로드
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -41,18 +37,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 4. GitHub Pages 환경 설정
+      # 4. GitHub Pages 설정
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # 5. Vite 프로젝트 빌드
+      # 5. Vite 빌드
       - name: Build project
         run: npm run build
         env:
           VITE_BASE_PATH: /baseball-stat-app-4/
           VITE_API_BASE_URL: https://baseball-stat-app-4.onrender.com
 
-      # 6. 빌드 결과물 확인
+      # 6. 빌드 결과 확인
       - name: Check build output
         run: |
           if [ ! -f dist/index.html ]; then
@@ -62,12 +58,22 @@ jobs:
           echo "Build completed successfully."
           ls -la dist
 
-      # 7. dist 폴더 업로드
+      # 7. GitHub Pages 아티팩트 업로드
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages
           path: ./dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       # 8. GitHub Pages 배포
       - name: Deploy to GitHub Pages
         id: deployment
